@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RandomCoffee.App.ViewModels"
+             x:Class="RandomCoffee.App.Views.NoNetworkView"
+             x:DataType="vm:PageViewModel"
+             BackgroundColor="{AppThemeBinding Light={StaticResource BgLight}, Dark={StaticResource BgDark}}">
+    <VerticalStackLayout VerticalOptions="Center" Padding="28" Spacing="16">
+        <Border Style="{StaticResource Avatar}" WidthRequest="72" HeightRequest="72" HorizontalOptions="Start">
+            <Label Text="!" FontFamily="UnboundedBold" FontSize="32" TextColor="White"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+        <Label Text="Подключитесь к сети УрФУ" Style="{StaticResource Title}" />
+        <Label Text="Random Coffee работает только внутри университетской сети. Подключитесь к Wi-Fi УрФУ и попробуйте ещё раз." />
+        <Button Text="Повторить" Command="{Binding RetryCommand}" Margin="0,8,0,0" />
+        <Button Text="Поделиться приложением" Style="{StaticResource Ghost}"
+                Command="{Binding ShareAppCommand}" IsVisible="{Binding CanShareApp}" />
+    </VerticalStackLayout>
+</ContentView>

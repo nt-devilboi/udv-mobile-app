@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using RandomCoffee.App.Services;
 
 namespace RandomCoffee.App;
 
@@ -16,6 +17,9 @@ public static class MauiProgram
                 fonts.AddFont("Manrope-ExtraBold.ttf", "ManropeExtraBold");
                 fonts.AddFont("Unbounded-Bold.ttf", "UnboundedBold");
             });
+
+        builder.Services.AddSingleton<ApiClient>();
+        builder.Services.AddSingleton<AlertService>();
 
 #if DEBUG
         builder.Logging.AddDebug();
