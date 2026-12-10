@@ -1,7 +1,129 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:RandomCoffee.App.Views"
+             xmlns:vm="clr-namespace:RandomCoffee.App.ViewModels"
              x:Class="RandomCoffee.App.Views.SearchPage"
+             x:DataType="vm:SearchViewModel"
              Title="Поиск">
-    <Label Text="Поиск" HorizontalOptions="Center" VerticalOptions="Center" />
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="20,24" Spacing="12" MaximumWidthRequest="560">
+
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding IsNoProfile}">
+                    <Label Text="Сначала анкета" Style="{StaticResource Title}" />
+                    <Label Text="Заполните анкету, чтобы собеседник знал, кого ждать." />
+                    <Button Text="Заполнить анкету" Command="{Binding GoToProfileCommand}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="16" IsVisible="{Binding IsIdle}">
+                    <Label Text="Окно между парами?" Style="{StaticResource Title}" FontSize="30" />
+                    <Label Text="Найдём того, кто тоже сейчас свободен, и место на кампусе ИРИТ-РТФ." />
+                    <Border Style="{StaticResource PlaceCard}" Padding="20">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Как это работает" FontFamily="ManropeExtraBold" TextColor="{StaticResource OnGraphite}" />
+                            <Label Text="1. Жмёте «Найти собеседника»" TextColor="{StaticResource OnGraphiteMuted}" FontSize="14" />
+                            <Label Text="2. Мы случайно сводим вас с тем, кто тоже в поиске" TextColor="{StaticResource OnGraphiteMuted}" FontSize="14" />
+                            <Label Text="3. Оба подтверждают, через сколько будут на месте" TextColor="{StaticResource OnGraphiteMuted}" FontSize="14" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Button Text="Найти собеседника" Command="{Binding StartCommand}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="16" Padding="0,40,0,0" IsVisible="{Binding IsWaiting}">
+                    <ActivityIndicator IsRunning="True" WidthRequest="56" HeightRequest="56" />
+                    <Label Text="Ищем пару" Style="{StaticResource Title}" HorizontalTextAlignment="Center" />
+                    <Label Text="Смотрим, кто ещё сейчас в поиске…" HorizontalTextAlignment="Center" Style="{StaticResource Muted}" FontSize="15" />
+                    <Button Text="Отменить" Style="{StaticResource Ghost}" Command="{Binding CancelSearchCommand}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="12" IsVisible="{Binding IsFound}">
+                    <Border Style="{StaticResource LawnPill}" HorizontalOptions="Start">
+                        <HorizontalStackLayout Spacing="8">
+                            <Ellipse Fill="{StaticResource Lawn}" WidthRequest="8" HeightRequest="8" VerticalOptions="Center" />
+                            <Label Text="Собеседник найден" FontFamily="ManropeExtraBold" FontSize="13" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="10">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Border Style="{StaticResource Avatar}">
+                                    <Label Text="{Binding PartnerInitials}" FontFamily="UnboundedBold" TextColor="White"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="{Binding PartnerName}" Style="{StaticResource Strong}" />
+                                    <Label Text="{Binding PartnerInfo}" Style="{StaticResource Muted}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <FlexLayout Wrap="Wrap" InputTransparent="True" BindableLayout.ItemsSource="{Binding PartnerHobbies}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Style="{StaticResource Chip}">
+                                            <Label Text="{Binding .}" Style="{StaticResource ChipText}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource PlaceCard}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding PlaceName}" FontFamily="UnboundedBold" FontSize="20" TextColor="{StaticResource OnGraphite}" />
+                            <Label Text="{Binding PlaceDescription}" FontSize="14" TextColor="{StaticResource OnGraphiteMuted}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="Буду на месте через" Style="{StaticResource FieldLabel}" IsVisible="{Binding ShowConfirmControls}" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" IsVisible="{Binding ShowConfirmControls}"
+                          BindableLayout.ItemsSource="{Binding MinuteOptions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MinuteOption">
+                                <Button Text="{Binding Text}" Style="{StaticResource Option}"
+                                        Grid.Column="{Binding Column}"
+                                        Command="{Binding SelectMinutesCommand, Source={RelativeSource AncestorType={x:Type vm:SearchViewModel}}, x:DataType=vm:SearchViewModel}"
+                                        CommandParameter="{Binding .}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TerraSoftLight}, Dark={StaticResource TerraSoftDark}}" />
+                                            <Setter Property="TextColor" Value="{StaticResource Terra}" />
+                                            <Setter Property="BorderColor" Value="{StaticResource Terra}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </Grid>
+                    <Button Text="Иду" TextTransform="None" FontFamily="UnboundedBold" FontSize="18"
+                            Command="{Binding GoCommand}" IsVisible="{Binding ShowConfirmControls}" />
+
+                    <Border Style="{StaticResource Card}" Padding="16,12">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Вы" />
+                                <Label Text="{Binding MyStatus}" Grid.Column="1" Style="{StaticResource Strong}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding PartnerFirstName}" />
+                                <Label Text="{Binding PartnerStatus}" Grid.Column="1" Style="{StaticResource Strong}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <VerticalStackLayout IsVisible="{Binding HasMeetTime}">
+                        <Label Text="Встреча в" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding MeetTime}" FontFamily="UnboundedBold" FontSize="34" TextColor="{StaticResource Terra}" />
+                    </VerticalStackLayout>
+
+                    <Button Text="Искать ещё" Style="{StaticResource Ghost}"
+                            Command="{Binding NewSearchCommand}" IsVisible="{Binding CanSearchAgain}" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <views:NoNetworkView IsVisible="{Binding IsNoNetwork}" />
+    </Grid>
 </ContentPage>
