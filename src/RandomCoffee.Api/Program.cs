@@ -15,9 +15,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
 
+app.UseMiddleware<UrfuNetworkMiddleware>();
+
 var api = app.MapGroup("/api");
 
-// Проверка, что сервер доступен.
+// Приложение дёргает этот адрес, чтобы понять, есть ли сеть УрФУ.
 api.MapGet("/health", () => Results.Ok("ok"));
 
 api.MapGet("/profiles/{id:guid}", async (Guid id, AppDbContext db) =>
