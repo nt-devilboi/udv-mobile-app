@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Иконка: белая чашка с паром на терракотовом фоне (фон задаётся в csproj) -->
+<svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
+  <path d="M138 196h160v58c0 44-36 80-80 80s-80-36-80-80z" fill="#ffffff"/>
+  <path d="M298 214h18a30 30 0 0 1 0 60h-22" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+  <path d="M120 352h196" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+  <path d="M184 168c-10-14 10-22 0-38M220 168c-10-14 10-22 0-38M256 168c-10-14 10-22 0-38" fill="none" stroke="#8CC63F" stroke-width="12" stroke-linecap="round"/>
+</svg>
