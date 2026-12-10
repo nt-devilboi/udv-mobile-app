@@ -58,31 +58,6 @@ docker compose up -d db
 # 2. API (http://0.0.0.0:5080, схема БД и места создаются сами при первом запуске)
 dotnet run --project src/RandomCoffee.Api
 
-# 3. Приложение, например Android-эмулятор
-dotnet build src/RandomCoffee.App -t:Run -f net10.0-android
-```
-
-Android-сборка падает, если в пути к репозиторию есть кириллица (ошибка APT2265). Держите репозиторий в папке с латиницей без пробелов, например `C:\rcu`.
-
-На Android в анкете и на экране «Подключитесь к сети УрФУ» есть кнопка «Поделиться приложением»: она отправляет APK через системное меню (Nearby Share, Bluetooth, мессенджеры), сеть для этого не нужна.
-
-Адрес сервера задаётся одной строкой `ServerUrl` в `src/RandomCoffee.App/Services/ApiSettings.cs`. Для показа на телефоне в сети УрФУ поставьте туда IP сервера, например `http://10.1.2.3:5080/`. Android-эмулятор сам подменяет `localhost` на `10.0.2.2`.
-
-Схема БД создаётся один раз (без миграций), поэтому после изменения моделей базу нужно пересоздать: `docker compose down -v && docker compose up -d`.
-
-Проверить подбор пары без приложения можно двумя анкетами через curl: создать два профиля `PUT /api/profiles/{id}`, затем `POST /api/search` от первого (ответ `isWaiting: true`) и от второго (ответ со встречей).
-
-## Запуск на сервере (Docker)
-
-Сервер должен стоять внутри сети УрФУ. Нужны Docker и Docker Compose, .NET ставить не нужно.
-
-```bash
-git clone https://github.com/nt-devilboi/udv-mobile-app && cd udv-mobile-app
-cp .env.example .env        # поменяйте POSTGRES_PASSWORD и при необходимости URFU_NETWORKS
-docker compose up -d --build
-curl http://localhost:5080/api/health   # "ok"
-```
-
 Поднимутся два контейнера: `db` (PostgreSQL 17, данные в томе `pgdata`, порт открыт только на `127.0.0.1`) и `api` (порт `API_PORT`, по умолчанию 5080). Схема БД и места создаются сами при первом старте API.
 
 - `URFU_NETWORKS` — сети, из которых API принимает запросы, CIDR через запятую. Запросы из других сетей получают 403 «Подключитесь к сети УрФУ».
