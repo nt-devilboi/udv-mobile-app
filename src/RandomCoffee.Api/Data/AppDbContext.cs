@@ -16,7 +16,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Meeting>().HasOne(m => m.FirstProfile).WithMany().HasForeignKey(m => m.FirstProfileId);
         b.Entity<Meeting>().HasOne(m => m.SecondProfile).WithMany().HasForeignKey(m => m.SecondProfileId);
 
-        // Места кампуса ИРИТ-РТФ (Новокольцовский).
         b.Entity<Place>().HasData(
             new Place { Id = 1, Name = "Столовая", Description = "Большая столовая кампуса на 600 мест", Hint = "У входа в столовую" },
             new Place { Id = 2, Name = "Атриум ИРИТ-РТФ", Description = "Центральное пространство корпуса ИРИТ-РТФ", Hint = "В центре атриума" },

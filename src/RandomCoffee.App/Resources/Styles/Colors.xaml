@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Color x:Key="Terra">#C0582F</Color>
+    <Color x:Key="Graphite">#26282C</Color>
+    <Color x:Key="Lawn">#8CC63F</Color>
+    <Color x:Key="OnGraphite">#F2F0EC</Color>
+    <Color x:Key="OnGraphiteMuted">#C9C6C0</Color>
+    <Color x:Key="White">White</Color>
+
+    <Color x:Key="BgLight">#F5F3EF</Color>
+    <Color x:Key="CardLight">#FFFFFF</Color>
+    <Color x:Key="InkLight">#26282C</Color>
+    <Color x:Key="MutedLight">#6B6E75</Color>
+    <Color x:Key="LineLight">#E4E0D8</Color>
+    <Color x:Key="TerraSoftLight">#F6E3DA</Color>
+    <Color x:Key="LawnSoftLight">#E8F4D6</Color>
+
+    <Color x:Key="BgDark">#1B1C1F</Color>
+    <Color x:Key="CardDark">#26282C</Color>
+    <Color x:Key="InkDark">#F2F0EC</Color>
+    <Color x:Key="MutedDark">#A3A6AD</Color>
+    <Color x:Key="LineDark">#34363B</Color>
+    <Color x:Key="TerraSoftDark">#3A2A24</Color>
+    <Color x:Key="LawnSoftDark">#26331A</Color>
+
+</ResourceDictionary>

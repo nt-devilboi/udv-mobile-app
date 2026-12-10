@@ -4,23 +4,12 @@ using RandomCoffee.Contracts;
 
 namespace RandomCoffee.Api.Services;
 
-/// <summary>
-/// Подбор пары из тех, кто прямо сейчас в поиске.
-/// Первый нажавший «Найти» встаёт в очередь, второй забирает случайного из очереди,
-/// и сразу создаётся встреча в случайном месте. Потом каждый подтверждает её выбором «буду через N минут»,
-/// а время встречи — более позднее из двух обещанных.
-/// </summary>
 public class MatchService(AppDbContext db)
 {
     public static readonly int[] AllowedMinutes = [1, 5, 10];
 
-    /// <summary>Заявки старше этого считаются брошенными (приложение закрыли, не отменив поиск).</summary>
     private static readonly TimeSpan SearchTimeout = TimeSpan.FromMinutes(10);
 
-    /// <summary>
-    /// Один процесс API, поэтому простого замка хватает, чтобы двое одновременно нажавших
-    /// не разобрали друг друга дважды. Если API когда-нибудь запустят в нескольких экземплярах, тогда и думать.
-    /// </summary>
     private static readonly SemaphoreSlim Lock = new(1, 1);
 
     public async Task<SearchStatusDto> StartAsync(Guid profileId)
@@ -62,7 +51,7 @@ public class MatchService(AppDbContext db)
             };
             db.Meetings.Add(meeting);
 
-            partner.MeetingId = meeting.Id; // партнёр узнает о встрече при следующем опросе
+            partner.MeetingId = meeting.Id;
             await db.SearchQueue.Where(s => s.ProfileId == profileId).ExecuteDeleteAsync();
             await db.SaveChangesAsync();
 
@@ -74,7 +63,6 @@ public class MatchService(AppDbContext db)
         }
     }
 
-    /// <summary>Опрос статуса. null — студент не в поиске.</summary>
     public async Task<SearchStatusDto?> GetStatusAsync(Guid profileId)
     {
         var entry = await db.SearchQueue.FindAsync(profileId);
@@ -91,7 +79,6 @@ public class MatchService(AppDbContext db)
     public Task CancelAsync(Guid profileId) =>
         db.SearchQueue.Where(s => s.ProfileId == profileId && s.MeetingId == null).ExecuteDeleteAsync();
 
-    /// <summary>«Иду» с выбранным «буду через N минут»: подтверждение встречи. Второй раз не меняется.</summary>
     public async Task<MeetingDto?> ConfirmAsync(Guid meetingId, Guid profileId, int arriveInMinutes)
     {
         var meeting = await db.Meetings.FindAsync(meetingId);
@@ -107,7 +94,6 @@ public class MatchService(AppDbContext db)
         return await GetMeetingAsync(meetingId, profileId);
     }
 
-    /// <summary>Встреча состоялась: открываем собеседнику свои контакты. Раньше времени встречи нельзя.</summary>
     public async Task<MeetingDto?> ShareContactsAsync(Guid meetingId, Guid profileId)
     {
         var meeting = await db.Meetings.FindAsync(meetingId);

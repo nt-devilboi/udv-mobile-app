@@ -8,7 +8,14 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         builder
-            .UseMauiApp<App>();
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("Manrope-Regular.ttf", "ManropeRegular");
+                fonts.AddFont("Manrope-SemiBold.ttf", "ManropeSemiBold");
+                fonts.AddFont("Manrope-ExtraBold.ttf", "ManropeExtraBold");
+                fonts.AddFont("Unbounded-Bold.ttf", "UnboundedBold");
+            });
 
 #if DEBUG
         builder.Logging.AddDebug();

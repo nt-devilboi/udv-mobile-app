@@ -6,11 +6,10 @@
     xmlns:views="clr-namespace:RandomCoffee.App.Views"
     Title="Random Coffee УрФУ">
 
-    <!-- Три вкладки: Анкета, Поиск, Встречи. Страницы берутся из DI (см. MauiProgram). -->
     <TabBar>
-        <ShellContent Title="Анкета" Route="profile" ContentTemplate="{DataTemplate views:ProfilePage}" />
-        <ShellContent Title="Поиск" Route="search" ContentTemplate="{DataTemplate views:SearchPage}" />
-        <ShellContent Title="Встречи" Route="meetings" ContentTemplate="{DataTemplate views:MeetingsPage}" />
+        <ShellContent Title="Анкета" Icon="tab_profile.png" Route="profile" ContentTemplate="{DataTemplate views:ProfilePage}" />
+        <ShellContent Title="Поиск" Icon="tab_search.png" Route="search" ContentTemplate="{DataTemplate views:SearchPage}" />
+        <ShellContent Title="Встречи" Icon="tab_meetings.png" Route="meetings" ContentTemplate="{DataTemplate views:MeetingsPage}" />
     </TabBar>
 
 </Shell>

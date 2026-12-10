@@ -1,5 +1,3 @@
-# Сборка из корня репозитория: docker build -f src/RandomCoffee.Api/Dockerfile .
-# (корень нужен, потому что API ссылается на проект Contracts)
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY src/RandomCoffee.Contracts/RandomCoffee.Contracts.csproj src/RandomCoffee.Contracts/

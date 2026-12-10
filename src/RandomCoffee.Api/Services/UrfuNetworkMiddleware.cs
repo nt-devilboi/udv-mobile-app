@@ -2,15 +2,8 @@ using System.Net;
 
 namespace RandomCoffee.Api.Services;
 
-/// <summary>
-/// Пускает запросы только из сетей, перечисленных в настройке UrfuNetworks (CIDR).
-/// Основная защита всё равно в том, что сервер стоит внутри сети УрФУ и не проброшен наружу,
-/// а это вторая линия на случай, если его случайно откроют.
-/// </summary>
 public class UrfuNetworkMiddleware(RequestDelegate next, IConfiguration config, ILogger<UrfuNetworkMiddleware> logger)
 {
-    // Список берётся из appsettings.json (массив) или из переменной окружения UrfuNetworks
-    // строкой через запятую — так удобнее задавать его в docker compose.
     private readonly IPNetwork[] _networks =
         (config["UrfuNetworks"] is { Length: > 0 } csv
             ? csv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)

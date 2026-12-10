@@ -3,7 +3,6 @@ using RandomCoffee.Contracts;
 
 namespace RandomCoffee.Api.Services;
 
-/// <summary>Анкета в DTO. Контакты (ВК, Telegram) отдаём, только если владелец ими поделился.</summary>
 public static class ProfileMapping
 {
     public static ProfileDto ToDto(Profile p, bool withContacts) =>
