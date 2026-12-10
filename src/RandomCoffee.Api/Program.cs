@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Db")));
+builder.Services.AddScoped<MatchService>();
 
 var app = builder.Build();
 
@@ -47,5 +48,43 @@ api.MapPut("/profiles/{id:guid}", async (Guid id, ProfileDto dto, AppDbContext d
 
 api.MapGet("/places", async (AppDbContext db) =>
     await db.Places.Select(p => new PlaceDto(p.Id, p.Name, p.Description, p.Hint)).ToListAsync());
+
+api.MapPost("/search", async (SearchRequestDto req, MatchService match, AppDbContext db) =>
+{
+    if (await db.Profiles.FindAsync(req.ProfileId) is null)
+        return Results.BadRequest("Сначала заполните анкету");
+    return Results.Ok(await match.StartAsync(req.ProfileId));
+});
+
+api.MapGet("/search/{profileId:guid}", async (Guid profileId, MatchService match) =>
+    await match.GetStatusAsync(profileId) is { } status ? Results.Ok(status) : Results.NotFound());
+
+api.MapDelete("/search/{profileId:guid}", async (Guid profileId, MatchService match) =>
+{
+    await match.CancelAsync(profileId);
+    return Results.NoContent();
+});
+
+api.MapGet("/meetings/{profileId:guid}", (Guid profileId, MatchService match) => match.GetMeetingsAsync(profileId));
+
+// Одна встреча: приложение опрашивает её, пока собеседник не подтвердит.
+api.MapGet("/meetings/{meetingId:guid}/for/{profileId:guid}", async (Guid meetingId, Guid profileId, MatchService match) =>
+    await match.FindMeetingAsync(meetingId, profileId) is { } m ? Results.Ok(m) : Results.NotFound());
+
+api.MapPost("/meetings/{meetingId:guid}/confirm", async (Guid meetingId, ConfirmRequestDto req, MatchService match) =>
+{
+    if (!MatchService.AllowedMinutes.Contains(req.ArriveInMinutes))
+        return Results.BadRequest("Можно выбрать 1, 5 или 10 минут");
+    return await match.ConfirmAsync(meetingId, req.ProfileId, req.ArriveInMinutes) is { } m ? Results.Ok(m) : Results.NotFound();
+});
+
+// «Встреча состоялась, поделиться контактами». Только после времени встречи.
+api.MapPost("/meetings/{meetingId:guid}/share-contacts", async (Guid meetingId, ProfileActionDto req, MatchService match) =>
+    await match.ShareContactsAsync(meetingId, req.ProfileId) switch
+    {
+        null => Results.NotFound(),
+        { ISharedContacts: false } => Results.BadRequest("Поделиться контактами можно после встречи"),
+        var m => Results.Ok(m),
+    });
 
 app.Run();
