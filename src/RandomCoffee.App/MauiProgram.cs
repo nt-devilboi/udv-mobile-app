@@ -27,6 +27,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ProfilePage>();
         builder.Services.AddSingleton<SearchViewModel>();
         builder.Services.AddSingleton<SearchPage>();
+        builder.Services.AddSingleton<MeetingsViewModel>();
+        builder.Services.AddSingleton<MeetingsPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
