@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 using RandomCoffee.App.Services;
+using RandomCoffee.App.ViewModels;
+using RandomCoffee.App.Views;
 
 namespace RandomCoffee.App;
 
@@ -20,6 +22,9 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<ApiClient>();
         builder.Services.AddSingleton<AlertService>();
+
+        builder.Services.AddSingleton<ProfileViewModel>();
+        builder.Services.AddSingleton<ProfilePage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
